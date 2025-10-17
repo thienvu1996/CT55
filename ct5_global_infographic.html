@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infographic: CT5 The Global City - Phân tích Đầu tư Chuyên sâu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.28.1.min.js"></script>
+    <!-- Chosen Color Palette: Brilliant Blues (Primary: #0077b6, Accent: #00b4d8, Background: #f8faff) -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8faff; }
+        .chart-container { position: relative; width: 100%; max-width: 800px; /* Giảm max-width cho container biểu đồ */ margin-left: auto; margin-right: auto; height: 300px; /* Giảm chiều cao mặc định */ max-height: 400px; /* Giảm chiều cao tối đa */ }
+        .card { background-color: #ffffff; border-radius: 10px; /* Giảm độ bo góc */ box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); }
+        .primary-color { color: #0077b6; }
+        .accent-bg { background-color: #00b4d8; }
+        .primary-bg { background-color: #0077b6; }
+        .text-accent { color: #00b4d8; }
+        .step { position: relative; flex: 1; padding: 5px 0; text-align: center; } /* Giảm padding */
+        .step-circle { width: 35px; height: 35px; /* Giảm kích thước vòng tròn */ border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; margin: 0 auto 5px; font-size: 0.75rem; /* Giảm kích thước chữ */ }
+        .step-line { content: ''; position: absolute; top: 17px; /* Điều chỉnh vị trí đường kẻ */ left: 50%; right: 50%; height: 2px; background-color: #0077b6; transform: translateY(-50%); z-index: 0; }
+        .step:not(:last-child) .step-line { width: 100%; }
+        .step:not(:first-child) .step-line { left: 0; }
+        .step:not(:last-child) .step-line { right: -50%; }
+        .timeline-container { overflow-x: auto; padding: 10px 0; } /* Giảm padding */
+        .timeline { display: flex; min-width: 1000px; }
+
+        .timeline-step { position: relative; flex: 1 1 100px; padding: 0 5px; text-align: center; }
+        .timeline-box { background-color: white; border: 1px solid #0077b6; border-radius: 6px; padding: 5px 3px; font-size: 0.7rem; font-weight: 600; color: #0077b6; height: 40px; display: flex; align-items: center; justify-content: center; margin-bottom: 5px; }
+        .timeline-label { font-size: 0.65rem; color: #4b5563; }
+        .timeline-connector { position: absolute; top: 20px; left: 50%; right: -50%; height: 2px; background-color: #0077b6; z-index: 0; }
+        .timeline-step:last-child .timeline-connector { display: none; }
+        .timeline-spacer { flex: 0 0 30px; }
+        .timeline-node { width: 8px; height: 8px; background-color: #0077b6; border-radius: 50%; position: absolute; top: 18px; left: 50%; transform: translate(-50%, 0); z-index: 10; }
+
+        /* Style for PTTT Vay Vốn HTLS */
+        .pttt-node-circle {
+            width: 45px; /* Giảm kích thước */
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem; /* Giảm kích thước chữ */
+            font-weight: 700;
+            color: white;
+            z-index: 20;
+            margin: 0 auto;
+            position: relative;
+        }
+        .pttt-box {
+            background-color: #f3f4f6;
+            border-radius: 6px;
+            padding: 5px 3px;
+            font-size: 0.65rem; /* Giảm kích thước chữ */
+            color: #374151;
+            font-weight: 500;
+            margin-top: 5px;
+            position: relative;
+            z-index: 20;
+        }
+        .pttt-connector {
+            position: absolute;
+            height: 2px;
+            background-color: #0077b6;
+            top: 22px; /* Điều chỉnh vị trí đường kẻ */
+            left: 50%;
+            right: -50%;
+            transform: translateY(-50%);
+            z-index: 10;
+        }
+        .pttt-timeline-wrapper {
+            display: flex;
+            align-items: flex-start;
+            padding: 10px 0; /* Giảm padding */
+            margin-bottom: 10px; /* Giảm margin */
+            position: relative;
+            overflow-x: auto; /* Bật scroll ngang cho timeline */
+            min-width: 100%;
+        }
+        .pttt-item {
+            flex: 1 0 80px; /* Tối ưu hóa flex cho màn hình nhỏ */
+            min-width: 80px; 
+            max-width: 120px;
+            text-align: center;
+            position: relative;
+        }
+        .pttt-item:last-child .pttt-connector { display: none; }
+        .pttt-item-small { flex: 0 0 80px; } /* Điều chỉnh min-width cho các mốc nhỏ */
+        /* === HỆ SINH THÁI & TIỆN ÍCH - CĂN GIỮA, KHÔNG LẤN CHỖ KHÁC === */
+.value-flow {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.value-flow .value-box {
+  background-color: #0077b6;
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  flex: 1 1 200px;
+  min-width: 180px;
+  max-width: 260px;
+}
+
+.value-flow .value-box.center {
+  background-color: #00b4d8;
+  border-radius: 50%;
+  padding: 35px 20px;
+  font-size: 1rem;
+  font-weight: 800;
+  box-shadow: 0 8px 16px rgba(0, 180, 216, 0.25);
+}
+
+.value-flow .value-box:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 18px rgba(0, 119, 182, 0.25);
+}
+
+.value-flow .value-desc {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: #ffffff;        /* ← CHỈNH LẠI MÀU CHỮ THÀNH TRẮNG */
+  text-align: center;
+  font-weight: 500;
+}
+
+.value-flow .arrow {
+  font-size: 1.6rem;
+  color: #0077b6;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s ease;
+}
+
+.value-flow .arrow:hover {
+  transform: scale(1.1);
+}
+
+/* Responsive cho mobile */
+@media (max-width: 768px) {
+  .value-flow {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .value-flow .arrow {
+    transform: rotate(90deg);
+  }
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fadeIn { animation: fadeIn 0.2s ease-in-out; }
+
+    </style>
+</head>
+<body class="p-2 md:p-4">
+    <!-- CRITICAL: NO MERMAID JS OR SVG USED. ALL DIAGRAMS/ICONS ARE HTML/CSS/UNICODE/CHART.JS/PLOTLY.JS. -->
+    <!-- Project: CT5 The Global City Investment Infographic. 
+    Plan Narrative: 
+    1. Hook & Overview (Title, Core Metrics).
+    2. Location & Infrastructure (Context for growth).
+    3. Core Value Drivers (Ecosystem relationship map).
+    4. Amenities (Luxury lifestyle context).
+    5. Legal & Financial Structure (Client comfort).
+    6. Payment Timeline (Crucial detail for decision).
+    7. USP Key Points (Brand, Design).
+    8. Price Growth Projection (Chart evidence for ROI).
+    9. Rental Demand (ROI justification).
+    10. Price List (Final decision tool).
+    Color Palette: Brilliant Blues (#0077b6, #00b4d8).
+    Visualization Choices: 
+    - Donut Chart (Chart.js): Product composition. Goal: Compare.
+    - Relationship Diagram (HTML/CSS): Value chain flow. Goal: Organize/Relationships.
+    - Timeline/Flowchart (HTML/CSS): Payment process. Goal: Organize/Change.
+    - Line Chart (Chart.js): Price projection over time. Goal: Change. 
+    - Bar Chart (Chart.js): Rental demand comparison. Goal: Compare.
+    - Table (HTML): Price list. Goal: Organize/Inform. -->
+    
+    <header class="text-center mb-6 p-4 primary-bg text-white rounded-xl shadow-lg">
+        <h1 class="text-2xl md:text-4xl font-extrabold tracking-tight">CT5 THE GLOBAL CITY</h1>
+        <p class="text-sm md:text-base font-light mt-1 opacity-90">Phân tích Đầu tư Chuyên sâu 2024 - 2028</p>
+    </header>
+
+    <!-- SECTION 1: CORE METRICS & PRODUCT OVERVIEW -->
+    <section id="section1" class="mb-8">
+        <h2 class="text-xl md:text-2xl font-bold primary-color mb-4 border-b-2 border-[#00b4d8] pb-1">1. Chỉ số Cơ bản & Cơ cấu Sản phẩm</h2>
+        <p class="text-gray-700 text-sm mb-6">CT5 là phân khu căn hộ hạng sang thuộc Masteri Collection, được định vị là Downtown Mới của TP.HCM. Cơ cấu sản phẩm đa dạng nhưng tập trung vào các căn 1-2 phòng ngủ, tối ưu cho nhu cầu đầu tư cho thuê.</p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Metric Card 1 -->
+            <div class="card p-3 flex flex-col justify-center items-center text-center">
+                <p class="text-xs font-semibold text-gray-500 uppercase">Giá Rumor Trung bình</p>
+                <p class="text-2xl md:text-3xl font-extrabold text-[#0077b6] mt-0">~135 Tr/m²</p>
+                <p class="text-xs text-gray-400 mt-0">(Chưa bao gồm VAT)</p>
+            </div>
+            <!-- Metric Card 2 -->
+            <div class="card p-3 flex flex-col justify-center items-center text-center">
+                <p class="text-xs font-semibold text-gray-500 uppercase">Ưu đãi Chiết khấu</p>
+                <p class="text-2xl md:text-3xl font-extrabold text-[#0077b6] mt-0">Lên đến 18.5%</p>
+                <p class="text-xs text-gray-400 mt-0">(Tùy thuộc PTTT)</p>
+            </div>
+            <!-- Metric Card 3 -->
+            <div class="card p-3 flex flex-col justify-center items-center text-center">
+                <p class="text-xs font-semibold text-gray-500 uppercase">Tổng Quy mô</p>
+                <p class="text-2xl md:text-3xl font-extrabold text-[#0077b6] mt-0">~1,600 Căn</p>
+                <p class="text-xs text-gray-400 mt-0">(4 Tháp Căn hộ 30 tầng)</p>
+            </div>
+            
+            <!-- Chart 1: Product Composition -->
+            <div class="md:col-span-3 card p-4 mt-2">
+                <h3 class="text-base font-semibold text-gray-800 mb-3">Phân bổ Loại hình Căn hộ (Tối ưu Đầu tư)</h3>
+                <div class="chart-container h-64 max-w-xl mx-auto">
+                    <canvas id="productCompositionChart"></canvas>
+                </div>
+                <p class="text-xs text-gray-600 mt-3 text-center">Tỷ trọng lớn các căn 1-2PN giúp tối đa hóa khả năng cho thuê và thanh khoản nhanh trên thị trường.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: LOCATION & INFRASTRUCTURE -->
+    <section id="section2" class="mb-8">
+        <h2 class="text-xl md:text-2xl font-bold primary-color mb-4 border-b-2 border-[#00b4d8] pb-1">2. Vị trí Kết nối Vàng & Hạ tầng Chiến lược</h2>
+        <p class="text-gray-700 text-sm mb-6">Tọa lạc tại trung tâm TP. Thủ Đức, CT5 thừa hưởng lợi thế kết nối nhanh chóng và đồng bộ với các khu vực kinh tế trọng điểm của TP.HCM.</p>
+        
+        <div class="card p-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div>
+                <h3 class="text-base font-semibold text-gray-800 mb-2 text-accent">Kết nối Vùng (Timing Vàng)</h3>
+                <ul class="space-y-3 text-gray-700 text-sm">
+                    <li class="flex items-start">
+                        <span class="text-lg mr-2 text-[#0077b6]">⚡</span>
+                        <div>
+                            <p class="font-bold">5 phút:</p>
+                            <p class="text-xs">Đến các TTTM & Siêu thị lớn (Mega Market, TTTM An Phú).</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-lg mr-2 text-[#0077b6]">🛣️</span>
+                        <div>
+                            <p class="font-bold">10 phút:</p>
+                            <p class="text-xs">Đến Khu Công nghệ Cao TP.HCM (Nhu cầu thuê cao cấp).</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-lg mr-2 text-[#0077b6]">🌉</span>
+                        <div>
+                            <p class="font-bold">15-20 phút:</p>
+                            <p class="text-xs">Đến Quận 1 (Hầm Thủ Thiêm) và Trung tâm Tài chính Thủ Thiêm.</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-base font-semibold text-gray-800 mb-2 text-accent">Động lực Hạ tầng Bứt phá</h3>
+                <div class="space-y-3">
+                    <div class="p-3 bg-blue-50 rounded-lg border-l-4 border-[#0077b6]">
+                        <p class="font-bold text-gray-800 text-sm">Đường Liên Phường (Sắp thông xe)</p>
+                        <p class="text-xs text-gray-600">Giúp di chuyển thẳng ra Vành đai 2, rút ngắn 50% thời gian đến Cao tốc Long Thành - Dầu Giây.</p>
+                    </div>
+                    <div class="p-3 bg-blue-50 rounded-lg border-l-4 border-[#0077b6]">
+                        <p class="font-bold text-gray-800 text-sm">Cao tốc Long Thành - Dầu Giây</p>
+                        <p class="text-xs text-gray-600">Đảm bảo kết nối liên tỉnh, đặc biệt quan trọng khi Sân bay Long Thành đi vào hoạt động.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3 & 4: CORE VALUE DRIVERS & AMENITIES -->
+    <section id="section3" class="mb-8">
+        <h2 class="text-xl md:text-2xl font-bold primary-color mb-4 border-b-2 border-[#00b4d8] pb-1">3. Hệ sinh thái & 4. Tiện ích Đẳng cấp</h2>
+        <p class="text-gray-700 text-sm mb-6">CT5 là tâm điểm của hệ sinh thái nội khu, nơi giá trị căn hộ được bảo chứng và tăng cường bởi các tiện ích hàng đầu Đông Nam Á.</p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- Value Flow Diagram (3. Hệ sinh thái Nội khu) -->
+            <div class="lg:col-span-2 card p-4">
+            <h3 class="text-base font-semibold text-gray-800 mb-4 text-accent">Mối quan hệ Tăng trưởng Giá trị Nội khu</h3>
+<div class="value-flow">
+  <div class="value-box">
+    Masterise Mall (123,000 m²)
+    <p class="value-desc">Trung tâm Thương mại lớn nhất Miền Nam</p>
+  </div>
+
+  <div class="arrow">➤</div>
+
+  <div class="value-box center">
+    CT5<br>Masteri Collection
+    <p class="value-desc">Tâm điểm BĐS An cư & Đầu tư</p>
+  </div>
+
+  <div class="arrow">➤</div>
+
+  <div class="value-box">
+    Kênh Đào 2km & Tháp VP Hạng A
+    <p class="value-desc">Tầm nhìn triệu đô & Nhu cầu thuê chuyên gia</p>
+  </div>
+</div>
+
+            </div>
+
+            <!-- Amenities List (4. Tiện ích Đẳng cấp) -->
+            <div class="lg:col-span-1 card p-4">
+                <h3 class="text-base font-semibold text-gray-800 mb-3 text-accent">Tiện ích Nội khu Độc quyền (CT5)</h3>
+                <ul class="space-y-2 text-gray-700 text-xs">
+                    <li class="flex items-center"><span class="text-[#0077b6] mr-1">✦</span> Hồ bơi Vô cực trên cao (Sky Pool)</li>
+                    <li class="flex items-center"><span class="text-[#0077b6] mr-1">✦</span> Sky Lounge & Sky Garden sang trọng</li>
+                    <li class="flex items-center"><span class="text-[#0077b6] mr-1">✦</span> Phòng Gym, Yoga & Khu BBQ riêng biệt</li>
+                    <li class="flex items-center"><span class="text-[#0077b6] mr-1">✦</span> Khu vui chơi trẻ em Nội khu</li>
+                </ul>
+                <h3 class="text-base font-semibold text-gray-800 mt-4 mb-3 text-accent">Hệ sinh thái The Global City</h3>
+                <ul class="space-y-2 text-gray-700 text-xs">
+                    <li class="flex items-center"><span class="text-[#00b4d8] mr-1">✶</span> Quảng trường Nhạc nước lớn nhất ĐNA</li>
+                    <li class="flex items-center"><span class="text-[#00b4d8] mr-1">✶</span> Kênh đào The Canal of Love (Dài 2km)</li>
+                    <li class="flex items-center"><span class="text-[#00b4d8] mr-1">✶</span> Công viên Bờ sông & Đường chạy bộ</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+    
+    <!-- SECTION 5: LEGAL & FINANCIALS -->
+    <section  id="section5" class="mb-8">
+        <h2 class="text-xl md:text-2xl font-bold primary-color mb-4 border-b-2 border-[#00b4d8] pb-1">5. Khía cạnh Pháp lý & Hỗ trợ Tài chính</h2>
+        <p class="text-gray-700 text-sm mb-6">Sự minh bạch về pháp lý và các chính sách hỗ trợ vốn giúp khách hàng hoàn toàn yên tâm khi đầu tư vào Masteri Collection.</p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Legal Card -->
+            <div class="card p-4 border-l-4 border-green-500">
+                <h3 class="text-base font-semibold text-gray-800 mb-2 text-green-600">Pháp lý & Quyền sở hữu</h3>
+                <p class="font-bold text-gray-700 text-sm">Hình thức Sở hữu:</p>
+                <ul class="list-disc list-inside ml-3 mt-1 text-xs text-gray-600">
+                    <li>Người Việt Nam: **Sở hữu Lâu dài** (Sổ hồng).</li>
+                    <li>Người Nước ngoài: Sở hữu 50 năm theo quy định.</li>
+                </ul>
+                <p class="font-bold text-gray-700 mt-3 text-sm">Đơn vị Phát triển & Tư vấn:</p>
+                <ul class="list-disc list-inside ml-3 mt-1 text-xs text-gray-600">
+                    <li>Phát triển: Masterise Homes.</li>
+                    <li>Quy hoạch: Foster + Partners (Anh Quốc).</li>
+                </ul>
+            </div>
+            <!-- Financial Support Card -->
+            <div class="card p-4 border-l-4 border-red-500">
+                <h3 class="text-base font-semibold text-gray-800 mb-2 text-red-600">Hỗ trợ Tài chính (HTLS)</h3>
+                <p class="font-bold text-gray-700 text-sm">Chính sách Vay vốn HTLS (Dự kiến):</p>
+                <ul class="list-disc list-inside ml-3 mt-1 text-xs text-gray-600">
+                    <li>Ngân hàng hỗ trợ vay: Lên đến **70%** giá trị căn hộ.</li>
+                    <li>Hỗ trợ Lãi suất (HTLS): **0%** cho đến ngày bàn giao dự kiến (hoặc đến 31.10.2029).</li>
+                    <li>Ân hạn Nợ gốc: Miễn phí trong thời gian HTLS.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 6: PAYMENT TIMELINE (TIMELINE STYLE) -->
+    <section  id="section6" class="mb-8">
+        <h2 class="text-xl md:text-2xl font-bold primary-color mb-4 border-b-2 border-[#00b4d8] pb-1">6. Các Chính sách Thanh toán Dự kiến (Chi tiết)</h2>
+        <p class="text-gray-700 text-sm mb-6 font-bold">Lưu ý: PTTT tham khảo từ Masteri Park Place, áp dụng cho CT5. Khách hàng dễ dàng cân đối dòng tiền theo 3 phương án chính.</p>
+
+        <!-- 6.1 PTTT Thanh toán sớm -->
+        <h3 class="text-base font-semibold text-gray-800 mb-3 text-accent">6.1. PTTT Thanh toán sớm (Chiết khấu cao) - Hỗ trợ 12%</h3>
+        <div class="pttt-timeline-wrapper">
+            <!-- Mốc 1 -->
+            <div class="pttt-item pttt-item-small">
+                <div class="pttt-node-circle primary-bg">100 Tr</div>
+                <div class="pttt-box">Tiền đặt chỗ</div>
+                <div class="pttt-connector"></div>
+            </div>
+            <!-- Mốc 2 -->
+            <div class="pttt-item pttt-item-small">
+                <div class="pttt-node-circle accent-bg">10%</div>
+                <div class="pttt-box">Ký VBT (7 ngày)</div>
+                <div class="pttt-connector"></div>
+            </div>
+            <!-- Mốc 3 -->
+            <div class="pttt-item pttt-item-small">
+                <div class="pttt-node-circle accent-bg">5%</div>
+                <div class="pttt-box">60 ngày</div>
+                <div class="pttt-connector"></div>
+            </div>
+            <!-- Mốc 4 -->
+            <div class="pttt-item pttt-item-small">
+                <div class="pttt-node-circle accent-bg">5%</div>
+                <div class="pttt-box">60 ngày</div>
+                <div class="pttt-connector"></div>
+            </div>
+            <!-- Mốc 5 -->
+            <div class="pttt-item pttt-item-small">
+                <div class="pttt-node-circle accent-bg">10%</div>
+                <div class="pttt-box">Ký HĐMB/01.2026</div>
+                <div class="pttt-connector"></div>
+            </div>
+            <!-- Mốc 6 (Cuối) -->
+            <div class="pttt-item pttt-item-small">
+                <div class="pttt-node-circle primary-bg">70% + KPBT</div>
+                <div class="pttt-box">Bàn giao dự kiến 01.2028</div>
+                <!-- Không có connector cuối -->
+            </div>
+        </div>
+
+        <!-- 6.2 PTTT Theo tiến độ -->
+        <h3 class="text-base font-semibold text-gray-800 mb-3 text-accent">6.2. PTTT Theo tiến độ chuẩn (Dòng tiền linh hoạt) - Hỗ trợ 6.5%</h3>
+        <div class="pttt-timeline-wrapper">
+            <!-- Mốc 1 -->
+            <div class="pttt-item pttt-item-small">
+                <div class="pttt-node-circle primary-bg">100 Tr</div>
+                <div class="pttt-box">Tiền đặt chỗ</div>
+                <div class="pttt-connector"></div>
+            </div>
+            <!-- Mốc 2 -->
+            <div class="pttt-item pttt-item-small">
+                <div class="pttt-node-circle accent-bg">10%</div>
+                <div class="pttt-box">Ký VBT (7 ngày)</div>
+                <div class="pttt-connector"></div>
+            </div>
+            <!-- Mốc 3 -->
+            <div class="pttt-item pttt-item-small">
+                <div class="pttt-node-circle accent-bg">5%</div>
+                <div class="pttt-box">60 ngày</div>
+                <div class="pttt-connector"></div>
+            </div>
+            <!-- Mốc 4 -->
+            <div class="pttt-item pttt-item-small">
+                <div class="pttt-node-circle accent-bg">10%</div>
+                <div class="pttt-box">Ký HĐMB/01.2026</div>
+                <div class="pttt-connector"></div>
+            </div>
+            <!-- Mốc 5 -->
+            <div class="pttt-item pttt-item-small">
+                <div class="pttt-node-circle accent-bg">5%</div>
+                <div class="pttt-box">90 ngày</div>
+                <div class="pttt-connector"></div>
+            </div>
+            <!-- Mốc 6 -->
+            <div class="pttt-item pttt-item-small">
+                <div class="pttt-node-circle accent-bg">5%</div>
+                <div class="pttt-box">90 ngày</div>
+                <div class="pttt-connector"></div>
+            </div>
+            <!-- Mốc 7 -->
+            <div class="pttt-item pttt-item-small">
+                <div class="pttt-node-circle accent-bg">5%</div>
+                <div class="pttt-box">90 ngày</div>
+                <div class="pttt-connector"></div>
+            </div>
+             <!-- Mốc 8 (Cuối) -->
+            <div class="pttt-item pttt-item-small">
+                <div class="pttt-node-circle primary-bg">55% + KPBT</div>
+                <div class="pttt-box">Bàn giao dự kiến 01.2028</div>
+                <!-- Không có connector cuối -->
+            </div>
+        </div>
+
+        <!-- 6.3 PTTT Vay vốn HTLS -->
+        <h3 class="text-base font-semibold text-gray-800 mb-3 text-accent">6.3. PTTT Vay vốn HTLS 70% (Đòn bẩy tài chính) - HTLS 0%</h3>
+        <div class="pttt-timeline-wrapper">
+            <!-- Mốc 1 -->
+            <div class="pttt-item pttt-item-small">
+                <div class="pttt-node-circle primary-bg">100 Tr</div>
+                <div class="pttt-box">Tiền đặt chỗ</div>
+                <div class="pttt-connector"></div>
+            </div>
+            <!-- Mốc 2 -->
+            <div class="pttt-item pttt-item-small">
+                <div class="pttt-node-circle accent-bg">10%</div>
+                <div class="pttt-box">Ký VBT (7 ngày)</div>
+                <div class="pttt-connector"></div>
+            </div>
+            <!-- Mốc 3 -->
+            <div class="pttt-item pttt-item-small">
+                <div class="pttt-node-circle accent-bg">5%</div>
+                <div class="pttt-box">60 ngày</div>
+                <div class="pttt-connector"></div>
+            </div>
+            <!-- Mốc 4 -->
+            <div class="pttt-item pttt-item-small">
+                <div class="pttt-node-circle accent-bg">5%</div>
+                <div class="pttt-box">60 ngày</div>
+                <div class="pttt-connector"></div>
+            </div>
+            <!-- Mốc 5 -->
+            <div class="pttt-item pttt-item-small">
+                <div class="pttt-node-circle accent-bg">10%</div>
+                <div class="pttt-box">30 ngày</div>
+                <div class="pttt-connector"></div>
+            </div>
+            <!-- Mốc 6: Giải Ngân (Quan trọng) -->
+            <div class="pttt-item flex-2">
+                <div class="pttt-node-circle primary-bg w-24">70% + KPBT</div>
+                <div class="pttt-box">Ngân hàng giải ngân (0% LS)</div>
+                <div class="pttt-connector"></div>
+            </div>
+            <!-- Mốc 7 -->
+            <div class="pttt-item pttt-item-small">
+                <div class="pttt-node-circle bg-green-500">Hết HTLS</div>
+                <div class="pttt-box">31.10.2029</div>
+                <div class="pttt-connector"></div>
+            </div>
+            <!-- Mốc 8 (Cuối) -->
+            <div class="pttt-item pttt-item-small">
+                <div class="pttt-node-circle bg-red-500">Hết AHG</div>
+                <div class="pttt-box">31.10.2030</div>
+                <!-- Không có connector cuối -->
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 7: USP KEY POINTS -->
+    <section  id="section3" class="mb-8">
+        <h2 class="text-xl md:text-2xl font-bold primary-color mb-4 border-b-2 border-[#00b4d8] pb-1">7. Điểm nhấn Giá trị Độc quyền (USPs)</h2>
+        <p class="text-gray-700 text-sm mb-6">Ba trụ cột tạo nên giá trị khác biệt và bền vững cho căn hộ CT5 trên thị trường bất động sản cao cấp.</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            
+            <div class="card p-4 text-center border-b-3 border-t-3 border-[#00b4d8]">
+                <span class="text-3xl primary-color block mb-2">💎</span>
+                <h3 class="font-bold text-sm text-gray-800">Dấu ấn Thiết kế Quốc tế</h3>
+                <p class="text-xs text-gray-600 mt-1">Quy hoạch bởi Foster + Partners (Anh Quốc), đảm bảo tiêu chuẩn kiến trúc toàn cầu, tối ưu tầm nhìn và ánh sáng.</p>
+            </div>
+            
+            <div class="card p-4 text-center border-b-3 border-t-3 border-[#00b4d8]">
+                <span class="text-3xl primary-color block mb-2">👑</span>
+                <h3 class="font-bold text-sm text-gray-800">Chất lượng Masterise Homes</h3>
+                <p class="text-xs text-gray-600 mt-1">Bàn giao nội thất cao cấp với tiêu chuẩn Masteri Collection, khẳng định giá trị thương hiệu và chất lượng bền vững.</p>
+            </div>
+            
+            <div class="card p-4 text-center border-b-3 border-t-3 border-[#00b4d8]">
+                <span class="text-3xl primary-color block mb-2">✨</span>
+                <h3 class="font-bold text-sm text-gray-800">Tầm nhìn Triệu đô Vĩnh cửu</h3>
+                <p class="text-xs text-gray-600 mt-1">View trực diện Kênh Đào Nhạc Nước và Tháp Văn phòng Hạng A, đảm bảo giá trị tầm nhìn không bị che chắn.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 8: PRICE GROWTH PROJECTION (CHART) -->
+    <section  id="section8" class="mb-8">
+        <h2 class="text-xl md:text-2xl font-bold primary-color mb-4 border-b-2 border-[#00b4d8] pb-1">8. Dự phóng Tăng trưởng Giá trị theo Cột mốc</h2>
+        <p class="text-gray-700 text-sm mb-6">Giá trị CT5 được dự kiến tăng theo tiến độ hoàn thiện của toàn bộ Đại đô thị và các tiện ích chủ chốt đi vào hoạt động.</p>
+        
+        <div class="card p-4">
+            <h3 class="text-base font-semibold text-gray-800 mb-3 text-center">Biểu đồ Tăng trưởng Giá trị CT5 Theo Cột mốc</h3>
+            <div class="chart-container h-64">
+                <canvas id="priceGrowthChart"></canvas>
+            </div>
+            <p class="text-xs text-gray-600 mt-3 text-center">Phân tích dữ liệu được tổng hợp từ thông tin thị trường công khai và tài liệu dự án của Masterise Homes.</p>
+        </div>
+    </section>
+
+    <!-- SECTION 9: RENTAL DEMAND & ROI -->
+    <section  id="section9" class="mb-8">
+        <h2 class="text-xl md:text-2xl font-bold primary-color mb-4 border-b-2 border-[#00b4d8] pb-1">9. Phân tích Nhu cầu Thuê và Lợi suất (ROI)</h2>
+        <p class="text-gray-700 text-sm mb-6">CT5 nằm ở vị trí lý tưởng để khai thác lợi suất cho thuê, đặc biệt từ cộng đồng chuyên gia làm việc tại các khu vực lân cận.</p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="card p-4">
+                <h3 class="text-base font-semibold text-gray-800 mb-3 text-center text-accent">Nguồn cầu Thuê tiềm năng</h3>
+                <div class="chart-container h-56 max-w-sm mx-auto">
+                    <canvas id="rentalDemandChart"></canvas>
+                </div>
+                <p class="text-xs text-gray-600 mt-3 text-center">Khu vực Quận 2/TP. Thủ Đức có tỷ lệ lấp đầy cao từ các chuyên gia nước ngoài và cấp quản lý.</p>
+            </div>
+            <div class="card p-4">
+                <h3 class="text-base font-semibold text-gray-800 mb-3 text-center text-accent">Lợi thế Cạnh tranh cho thuê</h3>
+                <ul class="space-y-3 text-gray-700 text-sm">
+                    <li class="flex items-start">
+                        <span class="text-xl mr-2 text-red-500">💼</span>
+                        <div>
+                            <p class="font-bold">Gần Tháp Văn phòng A:</p>
+                            <p class="text-xs">Đảm bảo nguồn khách thuê là các chuyên gia, quản lý có khả năng chi trả cao và ổn định.</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-xl mr-2 text-red-500">🏭</span>
+                        <div>
+                            <p class="font-bold">Khu Công nghệ Cao (10 phút):</p>
+                            <p class="text-xs">Thu hút đội ngũ kỹ sư, chuyên gia công nghệ làm việc tại Samsung, Intel, FPT Software...</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-xl mr-2 text-red-500">🛍️</span>
+                        <div>
+                            <p class="font-bold">Tiện ích Độc nhất:</p>
+                            <p class="text-xs">Masterise Mall và Quảng trường Nhạc nước là yếu tố thu hút mạnh mẽ, nâng cao giá thuê.</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 10: PRICE LIST TABLE -->
+    <section  id="section10" class="mb-8">
+        <h2 class="text-xl md:text-2xl font-bold primary-color mb-4 border-b-2 border-[#00b4d8] pb-1">10. Bảng giá Tham khảo theo Tầm nhìn (View)</h2>
+        <p class="text-gray-700 text-sm mb-6">Giá bán căn hộ có sự chênh lệch đáng kể tùy thuộc vào tầm nhìn (View), là yếu tố quan trọng nhất quyết định giá trị lâu dài của bất động sản cao cấp.</p>
+        
+        <div class="card p-4 overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200 text-xs">
+                <thead class="primary-bg text-white">
+                    <tr>
+                        <th rowspan="2" class="px-3 py-2 text-left font-medium uppercase tracking-wider">Loại Căn</th>
+                        <th rowspan="2" class="px-3 py-2 text-left font-medium uppercase tracking-wider">Diện tích (m²)</th>
+                        <th colspan="2" class="px-3 py-2 text-center text-sm font-medium uppercase tracking-wider border-l border-white">View Nội khu</th>
+                        <th colspan="2" class="px-3 py-2 text-center text-sm font-medium uppercase tracking-wider border-l border-white">View Tháp VP/City</th>
+                        <th colspan="2" class="px-3 py-2 text-center text-sm font-medium uppercase tracking-wider border-l border-white">View Nhạc Nước & Sông</th>
+                    </tr>
+                    <tr>
+                        <th class="px-2 py-1 text-center font-light tracking-wider bg-[#0092c4] border-t border-white">Giá Min (Tỷ)</th>
+                        <th class="px-2 py-1 text-center font-light tracking-wider bg-[#0092c4]">Giá Max (Tỷ)</th>
+                        <th class="px-2 py-1 text-center font-light tracking-wider bg-[#0092c4] border-l border-white">Giá Min (Tỷ)</th>
+                        <th class="px-2 py-1 text-center font-light tracking-wider bg-[#0092c4]">Giá Max (Tỷ)</th>
+                        <th class="px-2 py-1 text-center font-light tracking-wider bg-[#0092c4] border-l border-white">Giá Min (Tỷ)</th>
+                        <th class="px-2 py-1 text-center font-light tracking-wider bg-[#0092c4]">Giá Max (Tỷ)</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-100 text-gray-800">
+                    <tr class="hover:bg-blue-50">
+                        <td class="px-3 py-2 whitespace-nowrap font-medium text-[#0077b6]">1PN</td>
+                        <td class="px-3 py-2 whitespace-nowrap">51.9 - 56</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-center">6.728</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-center">7.878</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-center">7.554</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-center">8.048</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-center text-red-600 font-bold">7.290</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-center text-red-600 font-bold">8.255</td>
+                    </tr>
+                    <tr class="hover:bg-blue-50">
+                        <td class="px-3 py-2 whitespace-nowrap font-medium text-[#0077b6]">2PN</td>
+                        <td class="px-3 py-2 whitespace-nowrap">76.8 - 81</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-center">9.167</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-center">11.357</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-center">9.962</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-center">11.664</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-center text-red-600 font-bold">10.323</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-center text-red-600 font-bold">12.601</td>
+                    </tr>
+                    <tr class="hover:bg-blue-50">
+                        <td class="px-3 py-2 whitespace-nowrap font-medium text-[#0077b6]">3PN</td>
+                        <td class="px-3 py-2 whitespace-nowrap">98.6 - 110</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-center">12.128</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-center">15.679</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-center">13.962</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-center">15.329</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-center text-red-600 font-bold">13.767</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-center text-red-600 font-bold">17.441</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="text-xs text-gray-500 mt-3">*Giá tham khảo, đã bao gồm VAT & KPBT. Giá trị thực tế có thể thay đổi theo chính sách bán hàng từng thời điểm.</p>
+        </div>
+    </section>
+    <div id="quick-nav" class="fixed bottom-6 right-6 z-50">
+  <button id="nav-toggle"
+    class="bg-[#0077b6] hover:bg-[#00b4d8] text-white font-bold w-12 h-12 rounded-full shadow-lg flex items-center justify-center text-xl transition duration-300">
+    ☰
+  </button>
+
+  <div id="nav-menu"
+    class="hidden mt-2 bg-white shadow-xl rounded-lg border border-gray-200 p-2 w-52 text-sm animate-fadeIn">
+    <ul class="text-gray-700 space-y-1 font-medium">
+      <li><a href="#section1" class="block px-2 py-1 hover:bg-blue-50 hover:text-[#0077b6] rounded">1️⃣ Chỉ số cơ bản</a></li>
+      <li><a href="#section2" class="block px-2 py-1 hover:bg-blue-50 hover:text-[#0077b6] rounded">2️⃣ Vị trí & Hạ tầng</a></li>
+      <li><a href="#section3" class="block px-2 py-1 hover:bg-blue-50 hover:text-[#0077b6] rounded">3️⃣ Hệ sinh thái & Tiện ích</a></li>
+      <li><a href="#section5" class="block px-2 py-1 hover:bg-blue-50 hover:text-[#0077b6] rounded">5️⃣ Pháp lý & Tài chính</a></li>
+      <li><a href="#section6" class="block px-2 py-1 hover:bg-blue-50 hover:text-[#0077b6] rounded">6️⃣ PTTT</a></li>
+      <li><a href="#section7" class="block px-2 py-1 hover:bg-blue-50 hover:text-[#0077b6] rounded">7️⃣ USP</a></li>
+      <li><a href="#section8" class="block px-2 py-1 hover:bg-blue-50 hover:text-[#0077b6] rounded">8️⃣ Giá trị tăng trưởng</a></li>
+      <li><a href="#section9" class="block px-2 py-1 hover:bg-blue-50 hover:text-[#0077b6] rounded">9️⃣ Nhu cầu thuê</a></li>
+      <li><a href="#section10" class="block px-2 py-1 hover:bg-blue-50 hover:text-[#0077b6] rounded">🔟 Bảng giá</a></li>
+    </ul>
+  </div>
+</div>
+
+    <footer class="text-center mt-6 pt-3 border-t border-gray-200">
+        <p class="text-xs text-gray-500">Phân tích được thực hiện bởi Chuyên gia Tư vấn Đầu tư Bất động sản Cao cấp - Dữ liệu tổng hợp từ các nguồn công bố chính thức và dự kiến.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            function processLabels(labels) {
+                const maxLen = 16;
+                return labels.map(label => {
+                    if (label.length <= maxLen) return label;
+                    const words = label.split(' ');
+                    const lines = [];
+                    let currentLine = '';
+                    words.forEach(word => {
+                        if (currentLine.length + word.length + (currentLine.length > 0 ? 1 : 0) <= maxLen + 3) {
+                            currentLine += (currentLine.length > 0 ? ' ' : '') + word;
+                        } else {
+                            if (currentLine) lines.push(currentLine);
+                            currentLine = word;
+                        }
+                    });
+                    if (currentLine) lines.push(currentLine);
+                    return lines;
+                });
+            }
+
+            const tooltipConfig = {
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            title: function(tooltipItems) {
+                                const item = tooltipItems[0];
+                                let label = item.chart.data.labels[item.dataIndex];
+                                if (Array.isArray(label)) {
+                                    return label.join(' ');
+                                } else {
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+            
+            /* Chart 1: Product Composition (Donut) */
+            const productLabels = ['Căn 1 PN', 'Căn 2 PN', 'Căn 3 PN', 'Duplex/Penthouse'];
+            const productData = [35, 45, 15, 5];
+            new Chart(document.getElementById('productCompositionChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: productLabels,
+                    datasets: [{
+                        data: productData,
+                        backgroundColor: ['#0077b6', '#00b4d8', '#48cae4', '#ade8f4'],
+                        hoverOffset: 10,
+                        borderColor: 'white',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 6, padding: 10, color: '#374151', font: { size: 11 } } },
+                        title: { display: false },
+                        ...tooltipConfig.plugins
+                    }
+                }
+            });
+
+            /* Chart 8: Price Growth Projection (Line) */
+            const growthLabels = processLabels(['Giai đoạn Booking 2024', 'Hoàn thiện Mall & Văn phòng 2025', 'Khánh thành Kênh Đào Nhạc Nước 2026', 'Bàn giao CT5 2027-2028']);
+            const growthData = [100, 150, 220, 300]; 
+
+            new Chart(document.getElementById('priceGrowthChart'), {
+                type: 'line',
+                data: {
+                    labels: growthLabels,
+                    datasets: [{
+                        label: 'Tăng giá tương đối (%)',
+                        data: growthData,
+                        borderColor: '#0077b6',
+                        backgroundColor: 'rgba(0, 119, 182, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#00b4d8'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, title: { display: true, text: 'Mức tăng giá tương đối (%)', color: '#374151', font: { size: 10 } } },
+                        x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        ...tooltipConfig.plugins
+                    }
+                }
+            });
+
+            /* Chart 9: Rental Demand (Bar) */
+            const demandLabels = processLabels(['Khu Công nghệ Cao (Samsung/Intel)', 'Tháp Văn phòng Hạng A (Nội khu)', 'Thủ Thiêm & Quận 1 (Tài chính)']);
+            const demandData = [4500, 3500, 2000];
+
+            new Chart(document.getElementById('rentalDemandChart'), {
+                type: 'bar',
+                data: {
+                    labels: demandLabels,
+                    datasets: [{
+                        label: 'Lượng Cầu Thuê (Ước tính)',
+                        data: demandData,
+                        backgroundColor: '#0077b6',
+                        borderColor: '#00b4d8',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y', 
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { beginAtZero: true, title: { display: true, text: 'Số lượng Nhu cầu thuê', color: '#374151', font: { size: 10 } } },
+                        y: { grid: { display: false }, ticks: { font: { size: 10 } } }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        ...tooltipConfig.plugins
+                    }
+                }
+            });
+        });
+  const toggleBtn = document.getElementById("nav-toggle");
+  const navMenu = document.getElementById("nav-menu");
+
+  toggleBtn.addEventListener("click", () => {
+    navMenu.classList.toggle("hidden");
+  });
+
+  // Tự ẩn menu khi click vào link
+  document.querySelectorAll("#nav-menu a").forEach(link => {
+    link.addEventListener("click", () => {
+      navMenu.classList.add("hidden");
+    });
+  });
+
+
+    </script>
+</body>
+</html>
